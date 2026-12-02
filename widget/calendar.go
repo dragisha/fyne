@@ -236,5 +236,6 @@ func shortDayName(in string) string {
 	lower := strings.ToLower(in)
 	key := lower + ".short"
 	long := lang.X(lower, in)
-	return strings.ToUpper(lang.X(key, long[:3]))
+	runes := []rune(long)
+	return strings.ToUpper(lang.X(key, string(runes[:min(3, len(runes))])))
 }

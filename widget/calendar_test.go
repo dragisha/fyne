@@ -92,3 +92,9 @@ func firstDateButton(c *fyne.Container) *Button {
 
 	return nil
 }
+
+func TestShortDayName_MultiByte(t *testing.T) {
+	assert.Equal(t, "MON", shortDayName("Monday"))
+	assert.Equal(t, "ПОН", shortDayName("Понедељак"))
+	assert.Equal(t, "ЈЕ", shortDayName("Је"))
+}
