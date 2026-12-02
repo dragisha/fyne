@@ -72,8 +72,16 @@ func lookupLangFont(family string, aspect font.Aspect) *font.Face {
 	}
 
 	fm.SetQuery(fontscan.Query{Families: []string{family}, Aspect: aspect})
-	l, _ := language.NewLangID(language.NewLanguage(lang.SystemLocale().LanguageString()))
+	l, _ := language.NewLangID(language.NewLanguage(lang.CurrentLocale().LanguageString()))
 	return fm.ResolveFaceForLang(l)
+}
+
+// shapingLanguage returns the language of the current locale. Setting it on the shaper lets fonts pick
+// their language specific glyph forms (the OpenType locl feature), for example the italic Cyrillic
+// letters that Serbian writes differently from Russian.
+var shapingLanguage = func() language.Language {
+	base, _, _ := strings.Cut(lang.CurrentLocale().LanguageString(), "-")
+	return language.NewLanguage(base)
 }
 
 func lookupRuneFont(r rune, family string, aspect font.Aspect) *font.Face {
@@ -402,6 +410,7 @@ type shapeKey struct {
 	text  string
 	faces *dynamicFontMap
 	size  fixed.Int26_6
+	lang  language.Language
 }
 
 // shapeCacheMax caps the shaped string cache. A string is needed only until it
@@ -469,7 +478,8 @@ func walkString(faces shaping.Fontmap, s string, textSize fixed.Int26_6, style f
 // been shaped already. Only the painter's own font maps are cached: they are
 // what every caller but tests pass, and comparable.
 func shapeString(faces shaping.Fontmap, s string, textSize fixed.Int26_6) *shapedString {
-	key := shapeKey{text: s, size: textSize}
+	shapeLang := shapingLanguage()
+	key := shapeKey{text: s, size: textSize, lang: shapeLang}
 	key.faces, _ = faces.(*dynamicFontMap)
 	if key.faces != nil {
 		if shaped, ok := shapeCache[key]; ok {
@@ -487,6 +497,7 @@ func shapeString(faces shaping.Fontmap, s string, textSize fixed.Int26_6) *shape
 		RunStart:  0,
 		RunEnd:    1,
 		Direction: di.DirectionLTR,
+		Language:  shapeLang,
 		Face:      faces.ResolveFace(' '),
 		Size:      textSize,
 	}

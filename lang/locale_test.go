@@ -6,6 +6,8 @@ import (
 	"github.com/jeandeaual/go-locale"
 	"github.com/stretchr/testify/assert"
 	"golang.org/x/text/language"
+
+	"fyne.io/fyne/v2"
 )
 
 func TestClosestSupportedLocale_FallsBackForUnrelatedScript(t *testing.T) {
@@ -46,4 +48,14 @@ func TestSystemLocale(t *testing.T) {
 
 	loc := SystemLocale()
 	assert.Equal(t, info[:2], loc.String()[:2])
+}
+
+func TestSetLocale(t *testing.T) {
+	defer SetLocale("")
+
+	SetLocale("sr-Cyrl")
+	assert.Equal(t, fyne.Locale("sr-Cyrl"), CurrentLocale())
+
+	SetLocale("")
+	assert.Equal(t, systemLocale(), CurrentLocale())
 }

@@ -248,6 +248,11 @@ func setupLang(lang string) {
 func updateLocalizer() {
 	setupOnce.Do(initRuntime)
 
+	if l := localeOverride.Load(); l != nil {
+		setupLang(l.LanguageString())
+		return
+	}
+
 	if !runtimeReady() {
 		// Android package init runs before the JVM context is registered.
 		localePending.Store(true)

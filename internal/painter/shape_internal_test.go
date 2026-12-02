@@ -21,7 +21,7 @@ func TestWalkString_MeasureAndDrawShareShaping(t *testing.T) {
 
 	MeasureString(face.Fonts, "Shaped once", 14, fyne.TextStyle{})
 	require.Len(t, shapeCache, 1)
-	key := shapeKey{text: "Shaped once", faces: face.Fonts.(*dynamicFontMap), size: float32ToFixed266(14)}
+	key := shapeKey{text: "Shaped once", faces: face.Fonts.(*dynamicFontMap), size: float32ToFixed266(14), lang: shapingLanguage()}
 	shaped := shapeCache[key]
 	require.NotNil(t, shaped)
 

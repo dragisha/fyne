@@ -93,7 +93,7 @@ func TestReleaseFontScope_DropsShapedStrings(t *testing.T) {
 
 	ReleaseFontScope(scope)
 	assert.Len(t, shapeCache, 1)
-	assert.Contains(t, shapeCache, shapeKey{text: "app", faces: app.Fonts.(*dynamicFontMap), size: float32ToFixed266(14)})
+	assert.Contains(t, shapeCache, shapeKey{text: "app", faces: app.Fonts.(*dynamicFontMap), size: float32ToFixed266(14), lang: shapingLanguage()})
 }
 
 // rescope does what ThemeOverride does on each Refresh.

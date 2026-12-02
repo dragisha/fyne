@@ -1,6 +1,9 @@
 package lang
 
 import (
+	"sync"
+	"sync/atomic"
+
 	"github.com/jeandeaual/go-locale"
 	"golang.org/x/text/language"
 
@@ -23,6 +26,39 @@ func SystemLocale() fyne.Locale {
 		fyne.LogError("Error parsing user locale "+loc, err)
 	}
 	return localeFromTag(tag)
+}
+
+var (
+	localeOverride atomic.Pointer[fyne.Locale]
+	systemLocale   = sync.OnceValue(SystemLocale)
+)
+
+// CurrentLocale returns the locale that Fyne uses for translations and for language specific text shapes.
+// It is the one set by SetLocale, or the primary system locale if there is none.
+//
+// Since: 2.9
+func CurrentLocale() fyne.Locale {
+	if l := localeOverride.Load(); l != nil {
+		return *l
+	}
+	return systemLocale()
+}
+
+// SetLocale makes the application use l instead of the system locale, for translations and for the
+// language specific glyph forms of fonts, such as the Serbian italic Cyrillic letters.
+// An empty locale goes back to the system locale.
+// Widgets that are already showing text need a Refresh to pick up the change.
+//
+// Since: 2.9
+func SetLocale(l fyne.Locale) {
+	if l == "" {
+		localeOverride.Store(nil)
+		updateLocalizer()
+		return
+	}
+
+	localeOverride.Store(&l)
+	setupLang(l.LanguageString())
 }
 
 func closestSupportedLocale(locs []string) fyne.Locale {
